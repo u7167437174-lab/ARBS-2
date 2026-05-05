@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #0F172A;
+  color: #fff;
+}
+
+.leaflet-container {
+  background: #0F172A;
+  outline: none;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(0,0,0,0.5) !important;
+  color: #aaa !important;
+}
+.leaflet-control-attribution a { color: #ddd !important; }
+
+.gps-arrow {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gps-arrow-inner {
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 24px solid #1E88E5;
+  filter: drop-shadow(0 0 3px rgba(0,0,0,0.6));
+}
+
+.stop-pin {
+  background: #ef4444;
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.stop-pin-blue {
+  background: #1E88E5;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.blink {
+  animation: blink 1s infinite;
+}
+
+.bottom-sheet {
+  transition: transform 0.3s ease-out;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
