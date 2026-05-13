@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Report – myDesk Arriva BS v3.0.9</title>
+  <style>
+    :root {
+      --red:    #e53935;
+      --orange: #fb8c00;
+      --yellow: #fdd835;
+      --green:  #43a047;
+      --bg:     #0f1117;
+      --card:   #1a1d27;
+      --border: #2a2d3a;
+      --text:   #e8eaf0;
+      --sub:    #8b8fa8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 2rem;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: .25rem; }
+    .meta { color: var(--sub); font-size: .85rem; margin-bottom: 2rem; }
+    .meta span { margin-right: 1.5rem; }
+
+    /* Summary badges */
+    .summary {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+    .badge {
+      display: flex; flex-direction: column; align-items: center;
+      padding: .75rem 1.4rem;
+      border-radius: 10px;
+      min-width: 80px;
+      font-weight: 700;
+    }
+    .badge .count { font-size: 2rem; line-height: 1; }
+    .badge .label { font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; margin-top: .2rem; }
+    .badge.critical { background: rgba(229,57,53,.18); border: 1.5px solid var(--red);    color: var(--red); }
+    .badge.high     { background: rgba(251,140,0,.15);  border: 1.5px solid var(--orange); color: var(--orange); }
+    .badge.medium   { background: rgba(253,216,53,.12); border: 1.5px solid var(--yellow); color: var(--yellow); }
+    .badge.low      { background: rgba(67,160,71,.12);  border: 1.5px solid var(--green);  color: var(--green); }
+
+    /* Sections */
+    .section { margin-bottom: 2.5rem; }
+    .section-title {
+      font-size: 1.05rem; font-weight: 700; letter-spacing: .03em;
+      padding: .4rem .75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .section-title .dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    }
+    .critical-title { background: rgba(229,57,53,.18); color: var(--red);    border-left: 4px solid var(--red); }
+    .high-title     { background: rgba(251,140,0,.15);  color: var(--orange); border-left: 4px solid var(--orange); }
+    .medium-title   { background: rgba(253,216,53,.12); color: var(--yellow); border-left: 4px solid var(--yellow); }
+    .low-title      { background: rgba(67,160,71,.12);  color: var(--green);  border-left: 4px solid var(--green); }
+
+    .critical-title .dot { background: var(--red); }
+    .high-title     .dot { background: var(--orange); }
+    .medium-title   .dot { background: var(--yellow); }
+    .low-title      .dot { background: var(--green); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.3rem;
+      margin-bottom: .85rem;
+    }
+    .card-header {
+      display: flex; align-items: flex-start; gap: .75rem;
+      margin-bottom: .5rem;
+    }
+    .pill {
+      font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; padding: .22rem .6rem;
+      border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+    }
+    .pill-critical { background: rgba(229,57,53,.25); color: var(--red); }
+    .pill-high     { background: rgba(251,140,0,.22);  color: var(--orange); }
+    .pill-medium   { background: rgba(253,216,53,.18); color: var(--yellow); }
+    .pill-low      { background: rgba(67,160,71,.18);  color: var(--green); }
+
+    .card-title { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+    .card-body  { color: #c8cad8; font-size: .88rem; margin-bottom: .7rem; }
+    .card-fix {
+      background: rgba(255,255,255,.04);
+      border-left: 3px solid #444;
+      border-radius: 0 6px 6px 0;
+      padding: .55rem .9rem;
+      font-size: .84rem;
+      color: #9da0b3;
+    }
+    .card-fix strong { color: #e8eaf0; }
+    code {
+      background: rgba(255,255,255,.08);
+      border-radius: 4px;
+      padding: .1rem .35rem;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: .82rem;
+      color: #a8d8ff;
+    }
+
+    /* Info box */
+    .infobox {
+      background: rgba(100,120,200,.1);
+      border: 1px solid rgba(100,120,200,.3);
+      border-radius: 8px;
+      padding: .8rem 1rem;
+      font-size: .84rem;
+      color: var(--sub);
+      margin-bottom: 2rem;
+    }
+    a { color: #6ea8fe; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<h1>Security Analysis Report</h1>
+<p class="meta">
+  <span><strong>App:</strong> myDesk Arriva BS</span>
+  <span><strong>Package:</strong> net.pluservice.mydesk.arriva.bs</span>
+  <span><strong>Version:</strong> 3.0.9 (3000901)</span>
+  <span><strong>Platform:</strong> Android (SDK 23–35)</span>
+  <span><strong>Framework:</strong> Capacitor / Angular</span>
+  <span><strong>Analysis date:</strong> 2026-05-13</span>
+</p>
+
+<div class="summary">
+  <div class="badge critical"><span class="count">3</span><span class="label">Critical</span></div>
+  <div class="badge high">    <span class="count">4</span><span class="label">High</span></div>
+  <div class="badge medium">  <span class="count">5</span><span class="label">Medium</span></div>
+  <div class="badge low">     <span class="count">6</span><span class="label">Low / Info</span></div>
+</div>
+
+<div class="infobox">
+  Analysis performed by static inspection of the extracted XAPK archive (APK binary XML, DEX bytecode strings,
+  JavaScript bundles, Capacitor config). No dynamic runtime testing was performed.
+</div>
+
+<!-- ═══════════════════════════ CRITICAL ═══════════════════════════ -->
+<div class="section">
+  <div class="section-title critical-title">
+    <span class="dot"></span>CRITICAL — Immediate action required
+  </div>
+
+  <!-- C-1 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-critical">C-1</span>
+      <span class="card-title">Cleartext HTTP traffic explicitly enabled</span>
+    </div>
+    <div class="card-body">
+      <code>res/xml/network_security_config.xml</code> sets
+      <code>cleartextTrafficPermitted="true"</code> on the
+      <code>&lt;base-config&gt;</code> element. Additionally,
+      <code>capacitor.config.json</code> has <code>"cleartext": true</code>.
+      Any API call or asset fetch that uses <code>http://</code> will be sent in
+      plaintext, allowing a network attacker (e.g., rogue Wi-Fi, MITM proxy)
+      to read and modify all traffic. Employee credentials, session tokens, and
+      business data are at risk.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Set <code>cleartextTrafficPermitted="false"</code>
+      in <code>network_security_config.xml</code>. Remove <code>"cleartext": true</code>
+      from <code>capacitor.config.json</code>. Ensure all API endpoints use
+      <code>https://</code>. Only use <code>&lt;domain includeSubdomains="true"&gt;</code>
+      exemptions for specific legacy hosts if strictly necessary.
+    </div>
+  </div>
+
+  <!-- C-2 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-critical">C-2</span>
+      <span class="card-title">No SSL/TLS certificate pinning</span>
+    </div>
+    <div class="card-body">
+      No certificate pinning was found in DEX bytecode or JavaScript.
+      The API endpoint <code>https://in.arriva.it/myAuthorizeService/brescia/</code>
+      is protected only by standard CA validation. Any attacker able to install a
+      rogue root CA on the device (corporate MDM, compromised device) can intercept
+      all authenticated API traffic transparently.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Add OkHttp <code>CertificatePinner</code> for
+      <code>in.arriva.it</code> with the current and one backup leaf/intermediate
+      certificate SHA-256 pins. Alternatively use a
+      <code>&lt;pin-set&gt;</code> in <code>network_security_config.xml</code>.
+      Rotate pins before certificate expiry.
+    </div>
+  </div>
+
+  <!-- C-3 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-critical">C-3</span>
+      <span class="card-title">Session state stored in unencrypted localStorage</span>
+    </div>
+    <div class="card-body">
+      Login status and username are persisted in the WebView's
+      <code>localStorage</code> under the key
+      <code>net.pluservice.mywork.session</code>
+      (<code>{userName, logged, timestamp}</code>).
+      On a rooted device or via an ADB backup, these values are readable in
+      plaintext. If an access token is ever added to this object, it would also
+      be fully exposed.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Move session state to
+      <code>@capacitor/preferences</code> (which uses Android
+      <code>EncryptedSharedPreferences</code> on Android 6+), or encrypt the
+      object before writing to localStorage using
+      <code>@capacitor-community/sqlite</code> encrypted storage or the
+      Web Crypto API with a key derived from biometric-protected keystore material.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ HIGH ═══════════════════════════ -->
+<div class="section">
+  <div class="section-title high-title">
+    <span class="dot"></span>HIGH — Fix before next release
+  </div>
+
+  <!-- H-1 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-high">H-1</span>
+      <span class="card-title">No Content Security Policy (CSP) in WebView</span>
+    </div>
+    <div class="card-body">
+      <code>assets/public/index.html</code> has no
+      <code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code> header.
+      The Capacitor WebView also does not inject a CSP. Without CSP,
+      any XSS vulnerability in the Angular app can execute arbitrary JavaScript
+      and access the native bridge (files, camera, geolocation, SQLite, biometrics).
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Add a strict CSP meta-tag, e.g.:<br>
+      <code>default-src 'self'; script-src 'self'; object-src 'none';
+      connect-src https://in.arriva.it https://*.sentry.io;</code><br>
+      Then progressively allow only required sources. Use
+      <code>nonce</code>-based allowlisting for any inline scripts.
+    </div>
+  </div>
+
+  <!-- H-2 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-high">H-2</span>
+      <span class="card-title">32 unsanitized innerHTML assignments</span>
+    </div>
+    <div class="card-body">
+      Grep found 32 occurrences of <code>.innerHTML =</code> in the JS bundles,
+      with no evidence of <code>DOMPurify</code> or Angular's
+      <code>DomSanitizer</code> being applied before assignment.
+      If any of these assignments include data that originates from the API
+      response or user input, an attacker controlling that data source could
+      inject malicious HTML and bypass the Capacitor bridge sandbox.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Audit each <code>innerHTML</code> site.
+      Replace with Angular's <code>[innerHTML]</code> binding (which auto-sanitizes),
+      or use <code>textContent</code> where HTML is not required.
+      For rich HTML from the server, sanitize with
+      <code>DomSanitizer.sanitize(SecurityContext.HTML, value)</code>.
+    </div>
+  </div>
+
+  <!-- H-3 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-high">H-3</span>
+      <span class="card-title">No root / emulator / tamper detection</span>
+    </div>
+    <div class="card-body">
+      The DEX code includes Sentry's <code>io.sentry.enable-root-check</code>
+      config key but no active native anti-tamper or root detection logic was
+      found. On a rooted device an attacker can: extract the SQLite database
+      key, hook the biometric check to always return success, or instrument
+      the app with Frida to bypass authentication entirely.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Enable Sentry's root check and add the
+      <code>RootBeer</code> or <code>SafetyNet / Play Integrity API</code>
+      check at login. Display a clear warning or block functionality on rooted
+      devices where business data is at risk. For high-assurance scenarios,
+      integrate Google Play Integrity attestation.
+    </div>
+  </div>
+
+  <!-- H-4 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-high">H-4</span>
+      <span class="card-title">Kotlin coroutine debug artifact (DebugProbesKt.bin) in production build</span>
+    </div>
+    <div class="card-body">
+      <code>DebugProbesKt.bin</code> is a compiled Java class file that ships
+      Kotlin's coroutine debug probes in the production APK. This increases
+      APK size and surface area, and — more importantly — signals that the build
+      pipeline did not strip debug artifacts, raising the question of whether
+      other debug-mode behaviour is active (verbose logging, relaxed checks).
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> In <code>build.gradle</code>, ensure release builds
+      do not include <code>kotlinx-coroutines-debug</code>:
+      <code>releaseImplementation</code> should not reference it.
+      Verify with <code>./gradlew assembleRelease</code> and check for
+      <code>DebugProbesKt</code> absence.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ MEDIUM ═══════════════════════════ -->
+<div class="section">
+  <div class="section-title medium-title">
+    <span class="dot"></span>MEDIUM — Plan to fix
+  </div>
+
+  <!-- M-1 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-medium">M-1</span>
+      <span class="card-title">allowBackup not explicitly disabled</span>
+    </div>
+    <div class="card-body">
+      The binary <code>AndroidManifest.xml</code> does not contain the
+      <code>android:allowBackup</code> attribute string. The default is
+      <code>true</code> for apps targeting SDK &lt; 31 and can still be
+      <code>true</code> on many devices. ADB backup (or Google auto-backup)
+      could expose the app's SQLite database, SharedPreferences, and
+      cached tokens to an attacker with physical USB access.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Add <code>android:allowBackup="false"</code> and
+      <code>android:fullBackupContent="false"</code> (or a
+      <code>backup_rules.xml</code> that excludes sensitive directories) to
+      the <code>&lt;application&gt;</code> element in <code>AndroidManifest.xml</code>.
+    </div>
+  </div>
+
+  <!-- M-2 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-medium">M-2</span>
+      <span class="card-title">OneSignal SDK loaded from external CDN without SRI</span>
+    </div>
+    <div class="card-body">
+      The JS bundles reference:<br>
+      <code>https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js</code><br>
+      <code>https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js</code><br>
+      These are fetched at runtime without
+      <code>integrity="sha384-…"</code> Subresource Integrity checks.
+      A compromised CDN could serve a malicious script with full access
+      to the WebView context and the Capacitor bridge.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Bundle the OneSignal SDK locally in the Angular
+      build, or add SRI hashes once the CDN supports it.
+      At minimum, add the OneSignal domain to the CSP
+      <code>script-src</code> directive (see H-1) to limit the blast radius.
+    </div>
+  </div>
+
+  <!-- M-3 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-medium">M-3</span>
+      <span class="card-title">Dynamic SQL construction in CapacitorSQLite</span>
+    </div>
+    <div class="card-body">
+      Multiple SQL queries in the JS bundles are built by string concatenation
+      (e.g., <code>"SELECT name FROM sqlite_master WHERE type = '" + t + "'"</code>).
+      If <em>any</em> variable in these constructions contains user-supplied input
+      without parameterisation, SQL injection against the local SQLite database
+      is possible, enabling data theft or destruction.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Use parameterized queries throughout CapacitorSQLite:
+      pass values in the <code>values[]</code> array rather than embedding
+      them in the SQL string. Audit every <code>run()</code> / <code>query()</code>
+      call that builds its statement from a variable.
+    </div>
+  </div>
+
+  <!-- M-4 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-medium">M-4</span>
+      <span class="card-title">Capacitor JavaScript bridge exposed to WebView content</span>
+    </div>
+    <div class="card-body">
+      Capacitor registers a <code>addJavascriptInterface</code> bridge
+      (<code>BridgeWebViewClient</code>). All JavaScript running in the
+      WebView — including any XSS payload — can call native plugins
+      (Camera, Filesystem, Geolocation, SQLite, Biometric).
+      The bridge itself checks the origin, but that check can be bypassed
+      via an XSS vulnerability (H-2).
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Reduce the attack surface by minimising the
+      plugins registered in <code>capacitor.plugins.json</code>.
+      Implementing a strict CSP (H-1) and eliminating XSS (H-2) are the most
+      effective mitigations. Consider restricting
+      <code>allowedNavigation</code> and <code>server.url</code> in
+      <code>capacitor.config.json</code>.
+    </div>
+  </div>
+
+  <!-- M-5 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-medium">M-5</span>
+      <span class="card-title">Broad storage permissions with external storage write access</span>
+    </div>
+    <div class="card-body">
+      The app requests both <code>READ_EXTERNAL_STORAGE</code> /
+      <code>READ_MEDIA_IMAGES</code> <em>and</em>
+      <code>WRITE_EXTERNAL_STORAGE</code>. Writing to shared external
+      storage can be exploited on older Android versions if another app
+      monitors the directory; on Android 10+ this is sandboxed but still
+      unnecessarily broad if only camera capture is needed.
+    </div>
+    <div class="card-fix">
+      <strong>Fix:</strong> Use <code>@capacitor/camera</code>'s
+      <code>CameraResultType.Base64</code> or <code>Uri</code> modes to
+      avoid writing to shared storage. Drop
+      <code>WRITE_EXTERNAL_STORAGE</code> if no actual write to shared
+      media folders is required. Scope reads via
+      <code>READ_MEDIA_IMAGES</code> only (already declared).
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ LOW / INFO ═══════════════════════════ -->
+<div class="section">
+  <div class="section-title low-title">
+    <span class="dot"></span>LOW / INFO — Good practices &amp; observations
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-low">L-1</span>
+      <span class="card-title">APK signed with v2 + v3 signatures</span>
+    </div>
+    <div class="card-body">
+      <code>X-Android-APK-Signed: 2, 3</code> confirms the APK uses both
+      APK Signature Scheme v2 and v3. This prevents signature-block
+      bypasses that were possible with v1-only signing and ensures
+      integrity of the entire APK at install time.
+    </div>
+    <div class="card-fix">
+      <strong>Recommendation:</strong> Add v4 signing for faster incremental
+      install verification on Android 12+ devices.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-low">L-2</span>
+      <span class="card-title">Target SDK 35 (Android 15)</span>
+    </div>
+    <div class="card-body">
+      Targeting the latest API level ensures all modern platform security
+      hardening (scoped storage, photo picker, restricted background starts,
+      improved intent filters) is enforced by default.
+    </div>
+    <div class="card-fix">
+      <strong>Good:</strong> No action needed. Keep this up to date with each annual Android release.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-low">L-3</span>
+      <span class="card-title">Biometric authentication properly declared</span>
+    </div>
+    <div class="card-body">
+      The app correctly uses <code>USE_BIOMETRIC</code> (the current API)
+      alongside the legacy <code>USE_FINGERPRINT</code> for backward
+      compatibility. The <code>ee.forgr.biometric.AuthActivity</code>
+      integration via <code>@capgo/capacitor-native-biometric</code>
+      follows the recommended approach.
+    </div>
+    <div class="card-fix">
+      <strong>Note:</strong> Ensure the biometric prompt does not allow
+      device credential (PIN/password) fallback for high-assurance operations.
+      Verify <code>setDeviceCredentialAllowed(false)</code> is set where needed.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-low">L-4</span>
+      <span class="card-title">FileProvider properly scoped</span>
+    </div>
+    <div class="card-body">
+      <code>androidx.core.content.FileProvider</code> is used for file
+      sharing, which avoids exposing raw file:// URIs. This prevents
+      file:// URI hijacking attacks on Android 7+.
+    </div>
+    <div class="card-fix">
+      <strong>Good:</strong> No action needed. Verify that the
+      <code>file_provider_paths.xml</code> does not unnecessarily expose
+      the entire app's internal directory.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-low">L-5</span>
+      <span class="card-title">Sentry error monitoring integrated</span>
+    </div>
+    <div class="card-body">
+      <code>io.sentry.android.core.SentryInitProvider</code> is present.
+      Sentry provides crash reporting and performance monitoring and
+      includes optional root-check capability (<code>io.sentry.enable-root-check</code>).
+    </div>
+    <div class="card-fix">
+      <strong>Recommendation:</strong> Confirm the Sentry DSN key is not
+      committed to source control. Enable the root check flag. Consider
+      enabling Sentry session replay <em>only</em> with PII masking to
+      avoid capturing sensitive screen data.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="pill pill-low">L-6</span>
+      <span class="card-title">API uses HTTPS endpoint</span>
+    </div>
+    <div class="card-body">
+      The single hardcoded API origin
+      <code>https://in.arriva.it/myAuthorizeService/brescia/</code>
+      uses HTTPS. No plaintext HTTP API calls were identified in
+      the JavaScript bundles (only library/documentation URLs contain http://).
+    </div>
+    <div class="card-fix">
+      <strong>Good.</strong> Combine with certificate pinning (C-2) and
+      disable cleartext (C-1) for complete transport security.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ REMEDIATION PRIORITY ═══════════════════════════ -->
+<div class="section">
+  <div class="section-title" style="background:rgba(100,120,200,.12);border-left:4px solid #6488e8;color:#a8c4ff;">
+    <span class="dot" style="background:#6488e8;"></span>Recommended Remediation Order
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <table style="width:100%;border-collapse:collapse;font-size:.87rem;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);color:var(--sub);">
+            <th style="text-align:left;padding:.4rem .6rem;">Priority</th>
+            <th style="text-align:left;padding:.4rem .6rem;">Finding</th>
+            <th style="text-align:left;padding:.4rem .6rem;">Effort</th>
+            <th style="text-align:left;padding:.4rem .6rem;">Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-critical">C-1</span></td>
+            <td style="padding:.45rem .6rem;">Disable cleartext HTTP</td>
+            <td style="padding:.45rem .6rem;">Low</td>
+            <td style="padding:.45rem .6rem;">Prevents all plaintext data leakage</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-critical">C-3</span></td>
+            <td style="padding:.45rem .6rem;">Encrypt session storage</td>
+            <td style="padding:.45rem .6rem;">Low–Medium</td>
+            <td style="padding:.45rem .6rem;">Protects credentials on compromised devices</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-high">H-1</span></td>
+            <td style="padding:.45rem .6rem;">Add Content Security Policy</td>
+            <td style="padding:.45rem .6rem;">Medium</td>
+            <td style="padding:.45rem .6rem;">Blocks XSS → bridge exploitation chain</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-high">H-2</span></td>
+            <td style="padding:.45rem .6rem;">Sanitize innerHTML assignments</td>
+            <td style="padding:.45rem .6rem;">Medium</td>
+            <td style="padding:.45rem .6rem;">Eliminates XSS root cause</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-critical">C-2</span></td>
+            <td style="padding:.45rem .6rem;">Add certificate pinning</td>
+            <td style="padding:.45rem .6rem;">Medium</td>
+            <td style="padding:.45rem .6rem;">Prevents proxy-based MITM</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-medium">M-1</span></td>
+            <td style="padding:.45rem .6rem;">Disable allowBackup</td>
+            <td style="padding:.45rem .6rem;">Low</td>
+            <td style="padding:.45rem .6rem;">Prevents ADB data extraction</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222;">
+            <td style="padding:.45rem .6rem;"><span class="pill pill-high">H-3</span></td>
+            <td style="padding:.45rem .6rem;">Add root/tamper detection</td>
+            <td style="padding:.45rem .6rem;">Medium</td>
+            <td style="padding:.45rem .6rem;">Hardens against instrumentation attacks</td>
+          </tr>
+          <tr>
+            <td style="padding:.45rem .6rem;"><span class="pill pill-high">H-4</span></td>
+            <td style="padding:.45rem .6rem;">Remove debug artifacts from release</td>
+            <td style="padding:.45rem .6rem;">Low</td>
+            <td style="padding:.45rem .6rem;">Clean production build hygiene</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
